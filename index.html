@@ -340,7 +340,7 @@
                 </div>
 
                 <div class="text-center mt-40">
-                    <button class="btn btn-secondary" id="add-event-btn">Add New Event</button>
+                    <button class="btn btn-secondary" id="block-dates-btn">Block Dates</button>
                 </div>
 
                         <div class="event-form" id="event-form" style="display: none;">
@@ -564,15 +564,8 @@
         const bookingDepartureInput = document.getElementById('booking-departure');
         const bookingForm = document.getElementById('booking-request-form');
 
-        document.getElementById('add-event-btn').addEventListener('click', function() {
-            document.getElementById('event-form').style.display = 'block';
-            const firstAvailableDate = currentDate.getFullYear() === today.getFullYear() && currentDate.getMonth() === today.getMonth()
-                ? today
-                : currentDate;
-            bookingArrivalInput.min = formatLocalDate(today);
-            bookingArrivalInput.value = formatLocalDate(firstAvailableDate);
-            bookingDepartureInput.min = formatLocalDate(new Date(firstAvailableDate.getFullYear(), firstAvailableDate.getMonth(), firstAvailableDate.getDate() + 1));
-            bookingDepartureInput.value = bookingDepartureInput.min;
+        document.getElementById('block-dates-btn').addEventListener('click', function() {
+            window.location.href = 'block-dates.html';
         });
         bookingArrivalInput.addEventListener('change', function() {
             if (!bookingArrivalInput.value) return;
