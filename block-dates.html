@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Block Dates - Etchevertzia</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; color: #333; }
+        h1 { color: #2c5530; }
+        .panel { background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        input, button { font-size: 1rem; padding: 10px; margin-top: 6px; }
+        button { cursor: pointer; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+        #status { min-height: 24px; margin-top: 16px; }
+        #date-list { list-style: none; padding: 0; }
+        #date-list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd; }
+        #date-list button { margin: 0; }
+    </style>
+</head>
+<body>
+    <h1>Block Dates</h1>
+    <p>Add a date range to block it from booking requests. Download the updated JSON file and upload it to replace <code>blocked-dates.json</code> on the live website.</p>
+
+    <div class="panel">
+        <label for="start-date">Start date</label>
+        <input type="date" id="start-date" required>
+        <label for="end-date">End date (inclusive)</label>
+        <input type="date" id="end-date" required>
+        <div class="actions">
+            <button type="button" id="add-range">Add blocked range</button>
+            <button type="button" id="download-config">Download blocked-dates.json</button>
+        </div>
+        <p id="status" role="status"></p>
+    </div>
+
+    <h2>Currently blocked dates</h2>
+    <ul id="date-list"></ul>
+
+    <script>
+        let blockedDates = [];
+        const statusElement = document.getElementById('status');
+        const dateList = document.getElementById('date-list');
+
+        function parseLocalDate(value) {
+            const [year, month, day] = value.split('-').map(Number);
+            return new Date(year, month - 1, day);
+        }
+
+        function formatLocalDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function renderDates() {
+            blockedDates.sort();
+            dateList.innerHTML = blockedDates.map(date => `
+                <li>
+                    <span>${date}</span>
+                    <button type="button" data-remove-date="${date}">Remove</button>
+                </li>
+            `).join('');
+            document.querySelectorAll('[data-remove-date]').forEach(button => {
+                button.addEventListener('click', function() {
+                    blockedDates = blockedDates.filter(date => date !== this.dataset.removeDate);
+                    renderDates();
+                    statusElement.textContent = 'Date removed. Download the updated JSON to publish it.';
+                });
+            });
+        }
+
+        async function loadDates() {
+            try {
+                const response = await fetch('blocked-dates.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                if (!data || !Array.isArray(data.blockedDates)) {
+                    throw new Error('blocked-dates.json must contain a blockedDates array');
+                }
+                blockedDates = data.blockedDates;
+                renderDates();
+                statusElement.textContent = 'Loaded the current blocked dates.';
+            } catch (error) {
+                statusElement.textContent = `Unable to load blocked-dates.json: ${error.message}`;
+            }
+        }
+
+        document.getElementById('add-range').addEventListener('click', function() {
+            const startValue = document.getElementById('start-date').value;
+            const endValue = document.getElementById('end-date').value;
+            if (!startValue || !endValue) {
+                statusElement.textContent = 'Choose both a start date and an end date.';
+                return;
+            }
+
+            const start = parseLocalDate(startValue);
+            const end = parseLocalDate(endValue);
+            if (end < start) {
+                statusElement.textContent = 'The end date must be on or after the start date.';
+                return;
+            }
+
+            for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
+                const dateValue = formatLocalDate(date);
+                if (!blockedDates.includes(dateValue)) blockedDates.push(dateValue);
+            }
+            renderDates();
+            statusElement.textContent = 'Range added. Download the updated JSON to publish it.';
+        });
+
+        document.getElementById('download-config').addEventListener('click', function() {
+            const json = JSON.stringify({ blockedDates: blockedDates.sort() }, null, 2) + '\n';
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'blocked-dates.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            statusElement.textContent = 'Downloaded blocked-dates.json. Upload it to replace the live file.';
+        });
+
+        loadDates();
+    </script>
+</body>
+</html>
