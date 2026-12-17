@@ -108,6 +108,12 @@
         .calendar-day.empty { background: transparent; border: none; }
         .calendar-day.today { background: var(--accent); color: white; font-weight: bold; }
         .calendar-day.has-event { background: var(--primary-light); color: white; }
+        .calendar-day.unavailable {
+            background: #d6d6d6;
+            color: #777;
+            cursor: not-allowed;
+        }
+        .calendar-day.unavailable:hover { background: #d6d6d6; }
         .calendar-day-number { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
         .calendar-day-events { font-size: 0.8rem; margin-top: 5px; }
         .calendar-event {
@@ -375,13 +381,14 @@
                 <div class="gallery-controls" aria-label="Gallery navigation">
                     <button type="button" id="gallery-prev" aria-label="Scroll to previous pictures" aria-controls="gallery-grid">&larr;</button>
                     <button type="button" id="gallery-next" aria-label="Scroll to next pictures" aria-controls="gallery-grid">&rarr;</button>
-                </div><div class="gallery-item" onclick="openModal('aerialview_1.jpg')">
-    <img src="aerialview_1.jpg" alt="Aerial view of Etchevertzia">
-</div>
-<div class="gallery-item" onclick="openModal('aerialview_2.jpg')">
-    <img src="aerialview_2.jpg" alt="Aerial view of the property and surroundings">
-</div>
+                </div>
                 <div class="gallery-grid" id="gallery-grid" aria-label="House and garden photos">
+                    <div class="gallery-item" onclick="openModal('aerialview_1.jpg')">
+                        <img src="aerialview_1.jpg" alt="Aerial view of Etchevertzia">
+                    </div>
+                    <div class="gallery-item" onclick="openModal('aerialview_2.jpg')">
+                        <img src="aerialview_2.jpg" alt="Aerial view of the property and surroundings">
+                    </div>
                     <div class="gallery-item" onclick="openModal('driveway_1.JPEG')">
                         <img src="driveway_1.JPEG" alt="Driveway">
                     </div>
@@ -478,7 +485,8 @@
         const today = new Date();
         let currentDate = new Date(today.getFullYear(), today.getMonth(), 1);
         let events = [];
-        events.push({ date: new Date(2025, 6, 15), title: "Family Gathering", type: "booked", description: "Annual family reunion" });
+        let blockedDates = [];
+        events.push({ date: new Date(2025, 6, 15), title: "Family Gathering", type: "blocked", description: "Annual family reunion" });
         events.push({ date: new Date(2025, 6, 20), title: "Available", type: "available", description: "House available for booking" });
         events.push({ date: new Date(2025, 6, 25), title: "Garden Maintenance", type: "maintenance", description: "Regular garden care" });
 
@@ -492,6 +500,14 @@
         function parseLocalDate(value) {
             const [year, month, day] = value.split('-').map(Number);
             return new Date(year, month - 1, day);
+        }
+
+        function isUnavailable(date) {
+            const dateValue = formatLocalDate(date);
+            return blockedDates.includes(dateValue) || events.some(event =>
+                (event.type === 'blocked' || event.type === 'booked') &&
+                event.date.toDateString() === date.toDateString()
+            );
         }
 
         function renderCalendar() {
@@ -510,15 +526,17 @@
                 const date = new Date(year, month, day);
                 const isToday = date.getTime() === today.getTime();
                 const dayEvents = events.filter(event => event.date.getDate() === day && event.date.getMonth() === month && event.date.getFullYear() === year);
+                const unavailable = isUnavailable(date);
                 let eventHTML = '';
                 if (dayEvents.length > 0) {
                     dayEvents.forEach(event => {
-                        const eventClass = event.type === 'booked' ? 'calendar-event booked' : event.type === 'available' ? 'calendar-event available' : 'calendar-event';
+                        const eventClass = event.type === 'blocked' || event.type === 'booked' ? 'calendar-event blocked' : event.type === 'available' ? 'calendar-event available' : 'calendar-event';
                         eventHTML += `<div class="${eventClass}" title="${event.description}">${event.title}</div>`;
                     });
                 }
                 let dayClass = isToday ? 'calendar-day today' : 'calendar-day';
                 if (dayEvents.length > 0) dayClass += ' has-event';
+                if (unavailable) dayClass += ' unavailable';
                 calendarHTML += `<div class="${dayClass}" data-date="${formatLocalDate(date)}"><div class="calendar-day-number">${day}</div>${eventHTML ? '<div class="calendar-day-events">' + eventHTML + '</div>' : ''}</div>`;
             }
             const totalCells = startingDay + totalDays;
@@ -530,7 +548,11 @@
                     const dateStr = this.getAttribute('data-date');
                     const date = parseLocalDate(dateStr);
                     const dayEvents = events.filter(event => event.date.toDateString() === date.toDateString());
-                    if (dayEvents.length > 0) alert(`Events on ${date.toDateString()}:\n\n${dayEvents.map(e => `- ${e.title}: ${e.description}`).join('\n')}`);
+                    if (isUnavailable(date)) {
+                        alert(`${date.toLocaleDateString()} is unavailable for booking.`);
+                    } else if (dayEvents.length > 0) {
+                        alert(`Events on ${date.toDateString()}:\n\n${dayEvents.map(e => `- ${e.title}: ${e.description}`).join('\n')}`);
+                    }
                 });
             });
         }
@@ -575,6 +597,16 @@
                 return;
             }
 
+            const unavailableDate = [];
+            for (const date = new Date(arrival); date < departure; date.setDate(date.getDate() + 1)) {
+                if (isUnavailable(date)) unavailableDate.push(new Date(date));
+            }
+            if (unavailableDate.length > 0) {
+                alert(`Your stay includes unavailable dates:\n\n${unavailableDate.map(date => date.toLocaleDateString()).join('\n')}`);
+                bookingArrivalInput.focus();
+                return;
+            }
+
             const subject = `Booking request: ${bookingForm.elements['booking-name'].value.trim()}`;
             const message = [
                 'Booking request for Etchevertzia',
@@ -594,6 +626,20 @@
         function loadEventsFromStorage() {
             const storedEvents = localStorage.getItem('etchevertzia-events');
             if (storedEvents) events = JSON.parse(storedEvents).map(event => { return { ...event, date: new Date(event.date) }; });
+        }
+
+        async function loadBlockedDates() {
+            try {
+                const response = await fetch('blocked-dates.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                if (!data || !Array.isArray(data.blockedDates)) {
+                    throw new Error('blocked-dates.json must contain a blockedDates array');
+                }
+                blockedDates = data.blockedDates;
+            } catch (error) {
+                console.error('Unable to load shared blocked dates:', error);
+            }
         }
 
         function openModal(imageSrc) { document.getElementById('modal-image').src = imageSrc; document.getElementById('image-modal').classList.add('active'); document.body.style.overflow = 'hidden'; }
@@ -618,7 +664,7 @@
         });
 
         loadEventsFromStorage();
-        renderCalendar();
+        loadBlockedDates().finally(renderCalendar);
     </script>
 </body>
 </html>
