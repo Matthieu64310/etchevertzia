@@ -50,6 +50,23 @@
             transition: background 0.3s;
         }
         nav a:hover { background: rgba(255,255,255,0.2); }
+        .language-switch { display: flex; align-items: center; gap: 4px; margin-left: 10px; }
+        .language-switch button {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 4px;
+            padding: 6px 9px;
+            cursor: pointer;
+            font-family: 'Arial', sans-serif;
+            font-weight: bold;
+        }
+        .language-switch button:hover,
+        .language-switch button.active { background: rgba(255,255,255,0.25); }
+        .language-switch button:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
         main { padding: 60px 0; }
         section { padding: 60px 0; border-bottom: 1px solid #eee; }
         section:last-child { border-bottom: none; }
@@ -271,173 +288,115 @@
     <header>
         <div class="container">
             <h1>Etchevertzia</h1>
-            <p>Family Home in the Basque Country</p>
+            <p data-i18n="headerSubtitle">Family Home in the Basque Country</p>
         </div>
     </header>
 
     <nav>
         <div class="container">
-            <a href="#welcome">Welcome</a>
-            <a href="#history">Story</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#activities">Activities</a>
-            <a href="#practical">Practical Info</a>
-            <a href="#calendar">Calendar</a>
+            <a href="#welcome" data-i18n="welcomeTab">Welcome</a>
+            <a href="#history" data-i18n="storyTab">Story</a>
+            <a href="#gallery" data-i18n="galleryTab">Gallery</a>
+            <a href="#activities" data-i18n="activitiesTab">Activities</a>
+            <a href="#practical" data-i18n="practicalTab">Practical Info</a>
+            <a href="#calendar" data-i18n="calendarTab">Calendar</a>
+            <div class="language-switch" aria-label="Language selection" data-i18n-aria-label="languageSelection">
+                <button type="button" data-language="en" aria-pressed="true">EN</button>
+                <button type="button" data-language="fr" aria-pressed="false">FR</button>
+            </div>
         </div>
     </nav>
 
     <main>
         <section id="welcome" class="welcome-section">
             <div class="container">
-                <h2>Welcome</h2>
-                <p>We welcome you warmly to our family home in the Basque Country. Our wish is to share with family and friends our love and vision for this special place.</p>
+                <h2 data-i18n="welcomeTitle">Welcome</h2>
+                <p data-i18n="welcomeText">We welcome you warmly to our family home in the Basque Country. Our wish is to share with family and friends our love and vision for this special place.</p>
             </div>
         </section>
 
         <section id="history" class="history-section">
             <div class="container">
-                <h2>A bit of history...</h2>
-                <p>The house <strong>Etchevertzia</strong> ("the other house" in Basque) holds its name for being the sister house of <strong>Pascoulinea</strong> ("the house of Pascal"). Both date to around 1650 and are among the oldest houses in the Serres neighbourhood.</p>
-                <p>In 1924, François de Carbonnel acquired the farm Pascoulinea and surrounding farmland following the destruction of the family home in the <a href="https://en.wikipedia.org/wiki/Somme_(department)" target="_blank" style="color: var(--primary);">Somme</a> in 1916.</p>
-                <p>In 1997, his grandson (also François) was encouraged by his wife Laurence "Lolo" to acquire Etchevertzia to pass on this new home to their descendants. The grand-children and 5th generation have now implanted their roots.</p>
-                <p>Since 1980, over 1000 trees were planted with the passion to protect the local biodiversity of this 10-hectare land. The house and garden are maintained and embellished by long-lasting partnerships with local artisans.</p>
-            </div>
-        </section>
-
-        <section id="calendar" class="calendar-section">
-            <div class="container">
-                <h2>Calendar</h2>
-                <p class="text-center">Check availability and book your stay</p>
-
-                <div class="calendar-container">
-                    <div class="calendar-header">
-                        <div class="calendar-title" id="calendar-title" aria-live="polite"></div>
-                        <div class="calendar-nav">
-                            <button id="prev-month" type="button" aria-label="Previous month">← Previous</button>
-                            <button id="today-btn" type="button">Today</button>
-                            <button id="next-month" type="button" aria-label="Next month">Next →</button>
-                        </div>
-                    </div>
-
-                    <div class="calendar-grid" id="calendar-weekdays">
-                        <div class="calendar-weekday">Sun</div>
-                        <div class="calendar-weekday">Mon</div>
-                        <div class="calendar-weekday">Tue</div>
-                        <div class="calendar-weekday">Wed</div>
-                        <div class="calendar-weekday">Thu</div>
-                        <div class="calendar-weekday">Fri</div>
-                        <div class="calendar-weekday">Sat</div>
-                    </div>
-
-                    <div class="calendar-grid" id="calendar-days"></div>
-                </div>
-
-                <div class="text-center mt-40">
-                    <button class="btn btn-secondary" id="block-dates-btn">Block Dates</button>
-                </div>
-
-                        <div class="event-form" id="event-form" style="display: none;">
-                            <h3>Request a booking</h3>
-                            <form id="booking-request-form">
-                                <label for="booking-name">Your name:</label>
-                                <input type="text" id="booking-name" autocomplete="name" required>
-
-                                <label for="booking-email">Your email:</label>
-                                <input type="email" id="booking-email" autocomplete="email" required>
-
-                                <label for="booking-arrival">Arrival date:</label>
-                                <input type="date" id="booking-arrival" required>
-
-                                <label for="booking-departure">Departure date:</label>
-                                <input type="date" id="booking-departure" required>
-
-                                <label for="booking-message">Message (optional):</label>
-                                <textarea id="booking-message" rows="3" placeholder="Tell us about your stay"></textarea>
-
-                                <div style="display: flex; gap: 10px;">
-                                    <button type="submit" id="request-booking-btn">Request Booking</button>
-                                    <button type="button" id="cancel-event" class="btn btn-secondary">Cancel</button>
-                                </div>
-                                <p style="font-size: 0.9rem; color: #666; margin-top: 16px;">
-                                    Your email app will open with the request. The booking is not confirmed until we reply.
-                                </p>
-                            </form>
-                        </div>
+                <h2 data-i18n="storyTitle">A bit of history...</h2>
+                <p data-i18n-html="storyText1">The house <strong>Etchevertzia</strong> ("the other house" in Basque) holds its name for being the sister house of <strong>Pascoulinea</strong> ("the house of Pascal"). Both date to around 1650 and are among the oldest houses in the Serres neighbourhood.</p>
+                <p data-i18n-html="storyText2">In 1924, François de Carbonnel acquired the farm Pascoulinea and surrounding farmland following the destruction of the family home in the <a href="https://en.wikipedia.org/wiki/Somme_(department)" target="_blank" style="color: var(--primary);">Somme</a> in 1916.</p>
+                <p data-i18n="storyText3">In 1997, his grandson (also François) was encouraged by his wife Laurence "Lolo" to acquire Etchevertzia to pass on this new home to their descendants. The grand-children and 5th generation have now implanted their roots.</p>
+                <p data-i18n="storyText4">Since 1980, over 1000 trees were planted with the passion to protect the local biodiversity of this 10-hectare land. The house and garden are maintained and embellished by long-lasting partnerships with local artisans.</p>
             </div>
         </section>
 
         <section id="gallery" class="gallery-section">
             <div class="container">
-                <h2>Pictures of the house and garden</h2>
-                <p class="text-center">Explore our beautiful property in the Basque Country</p>
+                <h2 data-i18n="galleryTitle">Pictures of the house and garden</h2>
+                <p class="text-center" data-i18n="galleryIntro">Explore our beautiful property in the Basque Country</p>
 
-                <div class="gallery-controls" aria-label="Gallery navigation">
-                    <button type="button" id="gallery-prev" aria-label="Scroll to previous pictures" aria-controls="gallery-grid">&larr;</button>
-                    <button type="button" id="gallery-next" aria-label="Scroll to next pictures" aria-controls="gallery-grid">&rarr;</button>
+                <div class="gallery-controls" aria-label="Gallery navigation" data-i18n-aria-label="galleryNavigation">
+                    <button type="button" id="gallery-prev" aria-label="Scroll to previous pictures" aria-controls="gallery-grid" data-i18n-aria-label="galleryPrevious">&larr;</button>
+                    <button type="button" id="gallery-next" aria-label="Scroll to next pictures" aria-controls="gallery-grid" data-i18n-aria-label="galleryNext">&rarr;</button>
                 </div>
-                <div class="gallery-grid" id="gallery-grid" aria-label="House and garden photos">
+                <div class="gallery-grid" id="gallery-grid" aria-label="House and garden photos" data-i18n-aria-label="galleryPhotos">
                     <div class="gallery-item" onclick="openModal('aerialview_1.jpg')">
-                        <img src="aerialview_1.jpg" alt="Aerial view of Etchevertzia">
+                        <img src="aerialview_1.jpg" alt="Aerial view of Etchevertzia" data-i18n-alt="aerial1Alt">
                     </div>
                     <div class="gallery-item" onclick="openModal('aerialview_2.jpg')">
-                        <img src="aerialview_2.jpg" alt="Aerial view of the property and surroundings">
+                        <img src="aerialview_2.jpg" alt="Aerial view of the property and surroundings" data-i18n-alt="aerial2Alt">
                     </div>
                     <div class="gallery-item" onclick="openModal('house history_1.jpg')">
-                        <img src="house history_1.jpg" alt="House history">
+                        <img src="house history_1.jpg" alt="House history" data-i18n-alt="historyAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('driveway_1.JPEG')">
-                        <img src="driveway_1.JPEG" alt="Driveway">
+                        <img src="driveway_1.JPEG" alt="Driveway" data-i18n-alt="drivewayAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('front entrance_1.JPEG')">
-                        <img src="front entrance_1.JPEG" alt="Etchevertzia Front Entrance">
+                        <img src="front entrance_1.JPEG" alt="Etchevertzia Front Entrance" data-i18n-alt="frontEntranceAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('garden_1.JPEG')">
-                        <img src="garden_1.JPEG" alt="Garden and Surroundings">
+                        <img src="garden_1.JPEG" alt="Garden and Surroundings" data-i18n-alt="gardenSurroundingsAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('garden_3.JPEG')">
-                        <img src="garden_3.JPEG" alt="Garden">
+                        <img src="garden_3.JPEG" alt="Garden" data-i18n-alt="gardenAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('patio_1.JPEG')">
-                        <img src="patio_1.JPEG" alt="Patio">
+                        <img src="patio_1.JPEG" alt="Patio" data-i18n-alt="patioAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('living room_1.jpeg')">
-                        <img src="living room_1.jpeg" alt="Living Room">
+                        <img src="living room_1.jpeg" alt="Living Room" data-i18n-alt="livingRoomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('dining room_1.JPEG')">
-                        <img src="dining room_1.JPEG" alt="Dining Room">
+                        <img src="dining room_1.JPEG" alt="Dining Room" data-i18n-alt="diningRoomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('master bedroom_1.jpeg')">
-                        <img src="master bedroom_1.jpeg" alt="Master Bedroom">
+                        <img src="master bedroom_1.jpeg" alt="Master Bedroom" data-i18n-alt="masterBedroomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('bathroom_1.JPEG')">
-                        <img src="bathroom_1.JPEG" alt="Bathroom">
+                        <img src="bathroom_1.JPEG" alt="Bathroom" data-i18n-alt="bathroomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('lolo room_1.jpeg')">
-                        <img src="lolo room_1.jpeg" alt="Lolo Room">
+                        <img src="lolo room_1.jpeg" alt="Lolo Room" data-i18n-alt="loloRoomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('lobby_1.jpeg')">
-                        <img src="lobby_1.jpeg" alt="Lobby">
+                        <img src="lobby_1.jpeg" alt="Lobby" data-i18n-alt="lobbyAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('living room_3.jpeg')">
-                        <img src="living room_3.jpeg" alt="Living Room">
+                        <img src="living room_3.jpeg" alt="Living Room" data-i18n-alt="livingRoomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('kitchen_1.jpeg')">
-                        <img src="kitchen_1.jpeg" alt="Kitchen">
+                        <img src="kitchen_1.jpeg" alt="Kitchen" data-i18n-alt="kitchenAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('ground floor room_1.jpeg')">
-                        <img src="ground floor room_1.jpeg" alt="Ground Floor Room">
+                        <img src="ground floor room_1.jpeg" alt="Ground Floor Room" data-i18n-alt="groundFloorRoomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('chimney_1.JPEG')">
-                        <img src="chimney_1.JPEG" alt="Chimney">
+                        <img src="chimney_1.JPEG" alt="Chimney" data-i18n-alt="chimneyAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('bathroom_3.JPEG')">
-                        <img src="bathroom_3.JPEG" alt="Bathroom">
+                        <img src="bathroom_3.JPEG" alt="Bathroom" data-i18n-alt="bathroomAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('staircase_1.jpeg')">
-                        <img src="staircase_1.jpeg" alt="Staircase">
+                        <img src="staircase_1.jpeg" alt="Staircase" data-i18n-alt="staircaseAlt">
                     </div>
                     <div class="gallery-item" onclick="openModal('upper floor room_1.JPEG')">
-                        <img src="upper floor room_1.JPEG" alt="Upper Floor Room">
+                        <img src="upper floor room_1.JPEG" alt="Upper Floor Room" data-i18n-alt="upperFloorRoomAlt">
                     </div>
                 </div>
 
@@ -446,45 +405,345 @@
 
         <section id="activities" class="activities-section">
             <div class="container">
-                <h2>Local areas to visit and activities</h2>
-                <p>Discover the beautiful Basque Country region with its rich culture, stunning landscapes, and delicious cuisine.</p>
-                <p>Coming soon: Detailed information about local attractions, hiking trails, cultural sites, and recommended activities.</p>
+                <h2 data-i18n="activitiesTitle">Local areas to visit and activities</h2>
+                <p data-i18n="activitiesText1">Discover the beautiful Basque Country region with its rich culture, stunning landscapes, and delicious cuisine.</p>
+                <p data-i18n="activitiesText2">Coming soon: Detailed information about local attractions, hiking trails, cultural sites, and recommended activities.</p>
             </div>
         </section>
 
         <section id="practical" class="practical-section">
             <div class="container">
-                <h2>Practical information for your stay</h2>
-                <p>Chantal and Robert will be your concierge for your stay. They will welcome you on the day of your arrival and stand at your disposal for any needs you may have.</p>
-                <p class="address">📍 Address: 794 Route de Serres, 64310 Ascain</p>
+                <h2 data-i18n="practicalTitle">Practical information for your stay</h2>
+                <p data-i18n="practicalText">Chantal and Robert will be your concierge for your stay. They will welcome you on the day of your arrival and stand at your disposal for any needs you may have.</p>
+                <p class="address" data-i18n="address">📍 Address: 794 Route de Serres, 64310 Ascain</p>
+            </div>
+        </section>
+
+        <section id="calendar" class="calendar-section">
+            <div class="container">
+                <h2 data-i18n="calendarTitle">Calendar</h2>
+                <p class="text-center" data-i18n="calendarIntro">Check availability and book your stay</p>
+
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <div class="calendar-title" id="calendar-title" aria-live="polite"></div>
+                        <div class="calendar-nav">
+                            <button id="prev-month" type="button" aria-label="Previous month" data-i18n="previousMonth" data-i18n-aria-label="previousMonthAria">← Previous</button>
+                            <button id="today-btn" type="button" data-i18n="today">Today</button>
+                            <button id="next-month" type="button" aria-label="Next month" data-i18n="nextMonth" data-i18n-aria-label="nextMonthAria">Next →</button>
+                        </div>
+                    </div>
+
+                    <div class="calendar-grid" id="calendar-weekdays">
+                        <div class="calendar-weekday" data-i18n="sun">Sun</div>
+                        <div class="calendar-weekday" data-i18n="mon">Mon</div>
+                        <div class="calendar-weekday" data-i18n="tue">Tue</div>
+                        <div class="calendar-weekday" data-i18n="wed">Wed</div>
+                        <div class="calendar-weekday" data-i18n="thu">Thu</div>
+                        <div class="calendar-weekday" data-i18n="fri">Fri</div>
+                        <div class="calendar-weekday" data-i18n="sat">Sat</div>
+                    </div>
+
+                    <div class="calendar-grid" id="calendar-days"></div>
+                </div>
+
+                <div class="text-center mt-40">
+                    <button class="btn btn-secondary" id="block-dates-btn" data-i18n="blockDates">Block Dates</button>
+                </div>
+
+                        <div class="event-form" id="event-form" style="display: none;">
+                            <h3 data-i18n="bookingTitle">Request a booking</h3>
+                            <form id="booking-request-form">
+                                <label for="booking-name" data-i18n="bookingName">Your name:</label>
+                                <input type="text" id="booking-name" autocomplete="name" required>
+
+                                <label for="booking-email" data-i18n="bookingEmail">Your email:</label>
+                                <input type="email" id="booking-email" autocomplete="email" required>
+
+                                <label for="booking-arrival" data-i18n="bookingArrival">Arrival date:</label>
+                                <input type="date" id="booking-arrival" required>
+
+                                <label for="booking-departure" data-i18n="bookingDeparture">Departure date:</label>
+                                <input type="date" id="booking-departure" required>
+
+                                <label for="booking-message" data-i18n="bookingMessage">Message (optional):</label>
+                                <textarea id="booking-message" rows="3" placeholder="Tell us about your stay" data-i18n-placeholder="bookingPlaceholder"></textarea>
+
+                                <div style="display: flex; gap: 10px;">
+                                    <button type="submit" id="request-booking-btn" data-i18n="requestBooking">Request Booking</button>
+                                    <button type="button" id="cancel-event" class="btn btn-secondary" data-i18n="cancel">Cancel</button>
+                                </div>
+                                <p style="font-size: 0.9rem; color: #666; margin-top: 16px;" data-i18n="bookingNote">
+                                    Your email app will open with the request. The booking is not confirmed until we reply.
+                                </p>
+                            </form>
+                        </div>
             </div>
         </section>
     </main>
 
     <div class="modal" id="image-modal">
         <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
-            <img id="modal-image" src="" alt="Gallery Image">
+            <button class="modal-close" onclick="closeModal()" aria-label="Close image" data-i18n-aria-label="closeImage">&times;</button>
+            <img id="modal-image" src="" alt="Gallery Image" data-i18n-alt="galleryImageAlt">
         </div>
     </div>
 
     <footer style="background: var(--primary); color: white; padding: 30px 0; text-align: center;">
         <div class="container">
-            <p>© 2027 Etchevertzia | Family Home in the Basque Country</p>
-            <p style="margin-top: 10px; font-size: 0.9rem;">
+            <p data-i18n="footerText">© 2027 Etchevertzia | Family Home in the Basque Country</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;" data-i18n-html="inquiries">
                 For inquiries: <a href="mailto:mdecarbo@pm.me" style="color: var(--accent);">mdecarbo@pm.me</a>
             </p>
         </div>
     </footer>
 
     <script>
+        const translations = {
+            en: {
+                title: 'Etchevertzia - Family Home in the Basque Country',
+                headerSubtitle: 'Family Home in the Basque Country',
+                welcomeTab: 'Welcome',
+                storyTab: 'Story',
+                galleryTab: 'Gallery',
+                activitiesTab: 'Activities',
+                practicalTab: 'Practical Info',
+                calendarTab: 'Calendar',
+                languageSelection: 'Language selection',
+                welcomeTitle: 'Welcome',
+                welcomeText: 'We welcome you warmly to our family home in the Basque Country. Our wish is to share with family and friends our love and vision for this special place.',
+                storyTitle: 'A bit of history...',
+                storyText1: 'The house <strong>Etchevertzia</strong> ("the other house" in Basque) holds its name for being the sister house of <strong>Pascoulinea</strong> ("the house of Pascal"). Both date to around 1650 and are among the oldest houses in the Serres neighbourhood.',
+                storyText2: 'In 1924, François de Carbonnel acquired the farm Pascoulinea and surrounding farmland following the destruction of the family home in the <a href="https://en.wikipedia.org/wiki/Somme_(department)" target="_blank" style="color: var(--primary);">Somme</a> in 1916.',
+                storyText3: 'In 1997, his grandson (also François) was encouraged by his wife Laurence "Lolo" to acquire Etchevertzia to pass on this new home to their descendants. The grand-children and 5th generation have now implanted their roots.',
+                storyText4: 'Since 1980, over 1000 trees were planted with the passion to protect the local biodiversity of this 10-hectare land. The house and garden are maintained and embellished by long-lasting partnerships with local artisans.',
+                calendarTitle: 'Calendar',
+                calendarIntro: 'Check availability and book your stay',
+                previousMonth: '← Previous',
+                previousMonthAria: 'Previous month',
+                nextMonth: 'Next →',
+                nextMonthAria: 'Next month',
+                today: 'Today',
+                sun: 'Sun',
+                mon: 'Mon',
+                tue: 'Tue',
+                wed: 'Wed',
+                thu: 'Thu',
+                fri: 'Fri',
+                sat: 'Sat',
+                blockDates: 'Block Dates',
+                bookingTitle: 'Request a booking',
+                bookingName: 'Your name:',
+                bookingEmail: 'Your email:',
+                bookingArrival: 'Arrival date:',
+                bookingDeparture: 'Departure date:',
+                bookingMessage: 'Message (optional):',
+                bookingPlaceholder: 'Tell us about your stay',
+                requestBooking: 'Request Booking',
+                cancel: 'Cancel',
+                bookingNote: 'Your email app will open with the request. The booking is not confirmed until we reply.',
+                galleryTitle: 'Pictures of the house and garden',
+                galleryIntro: 'Explore our beautiful property in the Basque Country',
+                galleryNavigation: 'Gallery navigation',
+                galleryPrevious: 'Scroll to previous pictures',
+                galleryNext: 'Scroll to next pictures',
+                galleryPhotos: 'House and garden photos',
+                aerial1Alt: 'Aerial view of Etchevertzia',
+                aerial2Alt: 'Aerial view of the property and surroundings',
+                historyAlt: 'House history',
+                drivewayAlt: 'Driveway',
+                frontEntranceAlt: 'Etchevertzia Front Entrance',
+                gardenSurroundingsAlt: 'Garden and Surroundings',
+                gardenAlt: 'Garden',
+                patioAlt: 'Patio',
+                livingRoomAlt: 'Living Room',
+                diningRoomAlt: 'Dining Room',
+                masterBedroomAlt: 'Master Bedroom',
+                bathroomAlt: 'Bathroom',
+                loloRoomAlt: 'Lolo Room',
+                lobbyAlt: 'Lobby',
+                kitchenAlt: 'Kitchen',
+                groundFloorRoomAlt: 'Ground Floor Room',
+                chimneyAlt: 'Chimney',
+                staircaseAlt: 'Staircase',
+                upperFloorRoomAlt: 'Upper Floor Room',
+                activitiesTitle: 'Local areas to visit and activities',
+                activitiesText1: 'Discover the beautiful Basque Country region with its rich culture, stunning landscapes, and delicious cuisine.',
+                activitiesText2: 'Coming soon: Detailed information about local attractions, hiking trails, cultural sites, and recommended activities.',
+                practicalTitle: 'Practical information for your stay',
+                practicalText: 'Chantal and Robert will be your concierge for your stay. They will welcome you on the day of your arrival and stand at your disposal for any needs you may have.',
+                address: '📍 Address: 794 Route de Serres, 64310 Ascain',
+                closeImage: 'Close image',
+                galleryImageAlt: 'Gallery Image',
+                footerText: '© 2027 Etchevertzia | Family Home in the Basque Country',
+                inquiries: 'For inquiries: <a href="mailto:mdecarbo@pm.me" style="color: var(--accent);">mdecarbo@pm.me</a>',
+                familyGathering: 'Family Gathering',
+                familyGatheringDescription: 'Annual family reunion',
+                available: 'Available',
+                availableDescription: 'House available for booking',
+                gardenMaintenance: 'Garden Maintenance',
+                gardenMaintenanceDescription: 'Regular garden care',
+                months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+                unavailableAlert: date => `${date} is unavailable for booking.`,
+                eventsAlert: (date, events) => `Events on ${date}:\n\n${events}`,
+                departureError: 'Please choose a departure date after your arrival date.',
+                unavailableStayAlert: dates => `Your stay includes unavailable dates:\n\n${dates}`,
+                noAdditionalMessage: '(No additional message)',
+                bookingSubject: name => `Booking request: ${name}`,
+                bookingMessage: (name, email, arrival, departure, message) => [
+                    'Booking request for Etchevertzia',
+                    '',
+                    `Name: ${name}`,
+                    `Email: ${email}`,
+                    `Arrival: ${arrival}`,
+                    `Departure: ${departure}`,
+                    '',
+                    'Message:',
+                    message
+                ].join('\n')
+            },
+            fr: {
+                title: 'Etchevertzia - Maison familiale au Pays basque',
+                headerSubtitle: 'Maison familiale au Pays basque',
+                welcomeTab: 'Bienvenue',
+                storyTab: 'Histoire',
+                galleryTab: 'Galerie',
+                activitiesTab: 'Activités',
+                practicalTab: 'Infos pratiques',
+                calendarTab: 'Calendrier',
+                languageSelection: 'Choix de la langue',
+                welcomeTitle: 'Bienvenue',
+                welcomeText: 'Nous vous accueillons chaleureusement dans notre maison familiale au Pays basque. Notre souhait est de partager avec la famille et les amis notre amour et notre vision de ce lieu spécial.',
+                storyTitle: 'Un peu d’histoire...',
+                storyText1: 'La maison <strong>Etchevertzia</strong> (« l’autre maison » en basque) tient son nom du fait qu’elle est la maison sœur de <strong>Pascoulinea</strong> (« la maison de Pascal »). Toutes deux datent d’environ 1650 et comptent parmi les plus anciennes maisons du quartier de Serres.',
+                storyText2: 'En 1924, François de Carbonnel acquit la ferme Pascoulinea et les terres environnantes après la destruction de la maison familiale dans la <a href="https://fr.wikipedia.org/wiki/Somme_(d%C3%A9partement)" target="_blank" style="color: var(--primary);">Somme</a> en 1916.',
+                storyText3: 'En 1997, son petit-fils (également nommé François), encouragé par sa femme Laurence « Lolo », acquit Etchevertzia pour transmettre cette nouvelle maison à leurs descendants. Les petits-enfants et la 5e génération ont désormais leurs racines ici.',
+                storyText4: 'Depuis 1980, plus de 1000 arbres ont été plantés avec la volonté de protéger la biodiversité locale de ces 10 hectares. La maison et le jardin sont entretenus et embellis grâce à des partenariats durables avec des artisans locaux.',
+                calendarTitle: 'Calendrier',
+                calendarIntro: 'Vérifiez les disponibilités et réservez votre séjour',
+                previousMonth: '← Précédent',
+                previousMonthAria: 'Mois précédent',
+                nextMonth: 'Suivant →',
+                nextMonthAria: 'Mois suivant',
+                today: 'Aujourd’hui',
+                sun: 'Dim',
+                mon: 'Lun',
+                tue: 'Mar',
+                wed: 'Mer',
+                thu: 'Jeu',
+                fri: 'Ven',
+                sat: 'Sam',
+                blockDates: 'Bloquer des dates',
+                bookingTitle: 'Demander une réservation',
+                bookingName: 'Votre nom :',
+                bookingEmail: 'Votre adresse e-mail :',
+                bookingArrival: 'Date d’arrivée :',
+                bookingDeparture: 'Date de départ :',
+                bookingMessage: 'Message (facultatif) :',
+                bookingPlaceholder: 'Parlez-nous de votre séjour',
+                requestBooking: 'Demander une réservation',
+                cancel: 'Annuler',
+                bookingNote: 'Votre application e-mail s’ouvrira avec la demande. La réservation n’est pas confirmée avant notre réponse.',
+                galleryTitle: 'Photos de la maison et du jardin',
+                galleryIntro: 'Découvrez notre magnifique propriété au Pays basque',
+                galleryNavigation: 'Navigation dans la galerie',
+                galleryPrevious: 'Voir les photos précédentes',
+                galleryNext: 'Voir les photos suivantes',
+                galleryPhotos: 'Photos de la maison et du jardin',
+                aerial1Alt: 'Vue aérienne d’Etchevertzia',
+                aerial2Alt: 'Vue aérienne de la propriété et des environs',
+                historyAlt: 'Histoire de la maison',
+                drivewayAlt: 'Allée',
+                frontEntranceAlt: 'Entrée principale d’Etchevertzia',
+                gardenSurroundingsAlt: 'Jardin et environs',
+                gardenAlt: 'Jardin',
+                patioAlt: 'Patio',
+                livingRoomAlt: 'Salon',
+                diningRoomAlt: 'Salle à manger',
+                masterBedroomAlt: 'Chambre principale',
+                bathroomAlt: 'Salle de bains',
+                loloRoomAlt: 'Chambre Lolo',
+                lobbyAlt: 'Entrée',
+                kitchenAlt: 'Cuisine',
+                groundFloorRoomAlt: 'Chambre du rez-de-chaussée',
+                chimneyAlt: 'Cheminée',
+                staircaseAlt: 'Escalier',
+                upperFloorRoomAlt: 'Chambre de l’étage',
+                activitiesTitle: 'Sites à visiter et activités locales',
+                activitiesText1: 'Découvrez la magnifique région du Pays basque avec sa culture riche, ses paysages splendides et sa délicieuse cuisine.',
+                activitiesText2: 'À venir : informations détaillées sur les attractions locales, les sentiers de randonnée, les sites culturels et les activités recommandées.',
+                practicalTitle: 'Informations pratiques pour votre séjour',
+                practicalText: 'Chantal et Robert seront vos concierges pendant votre séjour. Ils vous accueilleront le jour de votre arrivée et resteront à votre disposition pour toute demande.',
+                address: '📍 Adresse : 794 Route de Serres, 64310 Ascain',
+                closeImage: 'Fermer l’image',
+                galleryImageAlt: 'Image de la galerie',
+                footerText: '© 2027 Etchevertzia | Maison familiale au Pays basque',
+                inquiries: 'Pour toute demande : <a href="mailto:mdecarbo@pm.me" style="color: var(--accent);">mdecarbo@pm.me</a>',
+                familyGathering: 'Rassemblement familial',
+                familyGatheringDescription: 'Réunion familiale annuelle',
+                available: 'Disponible',
+                availableDescription: 'Maison disponible à la réservation',
+                gardenMaintenance: 'Entretien du jardin',
+                gardenMaintenanceDescription: 'Entretien régulier du jardin',
+                months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+                unavailableAlert: date => `${date} n’est pas disponible à la réservation.`,
+                eventsAlert: (date, events) => `Événements du ${date} :\n\n${events}`,
+                departureError: 'Veuillez choisir une date de départ après votre date d’arrivée.',
+                unavailableStayAlert: dates => `Votre séjour comprend des dates non disponibles :\n\n${dates}`,
+                noAdditionalMessage: '(Aucun message supplémentaire)',
+                bookingSubject: name => `Demande de réservation : ${name}`,
+                bookingMessage: (name, email, arrival, departure, message) => [
+                    'Demande de réservation pour Etchevertzia',
+                    '',
+                    `Nom : ${name}`,
+                    `E-mail : ${email}`,
+                    `Arrivée : ${arrival}`,
+                    `Départ : ${departure}`,
+                    '',
+                    'Message :',
+                    message
+                ].join('\n')
+            }
+        };
+
+        let currentLanguage = localStorage.getItem('etchevertzia-language') === 'fr' ? 'fr' : 'en';
+
+        function applyLanguage(language) {
+            currentLanguage = language === 'fr' ? 'fr' : 'en';
+            const t = translations[currentLanguage];
+            document.documentElement.lang = currentLanguage;
+            document.title = t.title;
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                if (t[element.dataset.i18n] !== undefined) element.textContent = t[element.dataset.i18n];
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(element => {
+                if (t[element.dataset.i18nHtml] !== undefined) element.innerHTML = t[element.dataset.i18nHtml];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                if (t[element.dataset.i18nPlaceholder] !== undefined) element.placeholder = t[element.dataset.i18nPlaceholder];
+            });
+            document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+                if (t[element.dataset.i18nAriaLabel] !== undefined) element.setAttribute('aria-label', t[element.dataset.i18nAriaLabel]);
+            });
+            document.querySelectorAll('[data-i18n-alt]').forEach(element => {
+                if (t[element.dataset.i18nAlt] !== undefined) element.alt = t[element.dataset.i18nAlt];
+            });
+            document.querySelectorAll('[data-language]').forEach(button => {
+                const active = button.dataset.language === currentLanguage;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            localStorage.setItem('etchevertzia-language', currentLanguage);
+            renderCalendar();
+        }
+
         const today = new Date();
         let currentDate = new Date(today.getFullYear(), today.getMonth(), 1);
         let events = [];
         let blockedDates = [];
-        events.push({ date: new Date(2025, 6, 15), title: "Family Gathering", type: "blocked", description: "Annual family reunion" });
-        events.push({ date: new Date(2025, 6, 20), title: "Available", type: "available", description: "House available for booking" });
-        events.push({ date: new Date(2025, 6, 25), title: "Garden Maintenance", type: "maintenance", description: "Regular garden care" });
+        events.push({ date: new Date(2025, 6, 15), titleKey: "familyGathering", descriptionKey: "familyGatheringDescription", type: "blocked" });
+        events.push({ date: new Date(2025, 6, 20), titleKey: "available", descriptionKey: "availableDescription", type: "available" });
+        events.push({ date: new Date(2025, 6, 25), titleKey: "gardenMaintenance", descriptionKey: "gardenMaintenanceDescription", type: "maintenance" });
 
         function formatLocalDate(date) {
             const year = date.getFullYear();
@@ -509,7 +768,7 @@
         function renderCalendar() {
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthNames = translations[currentLanguage].months;
             document.getElementById('calendar-title').textContent = `${monthNames[month]} ${year}`;
             const firstDay = new Date(year, month, 1);
             const lastDay = new Date(year, month + 1, 0);
@@ -527,7 +786,9 @@
                 if (dayEvents.length > 0) {
                     dayEvents.forEach(event => {
                         const eventClass = event.type === 'blocked' || event.type === 'booked' ? 'calendar-event blocked' : event.type === 'available' ? 'calendar-event available' : 'calendar-event';
-                        eventHTML += `<div class="${eventClass}" title="${event.description}">${event.title}</div>`;
+                        const eventTitle = event.titleKey ? translations[currentLanguage][event.titleKey] : event.title;
+                        const eventDescription = event.descriptionKey ? translations[currentLanguage][event.descriptionKey] : event.description;
+                        eventHTML += `<div class="${eventClass}" title="${eventDescription}">${eventTitle}</div>`;
                     });
                 }
                 let dayClass = isToday ? 'calendar-day today' : 'calendar-day';
@@ -545,9 +806,14 @@
                     const date = parseLocalDate(dateStr);
                     const dayEvents = events.filter(event => event.date.toDateString() === date.toDateString());
                     if (isUnavailable(date)) {
-                        alert(`${date.toLocaleDateString()} is unavailable for booking.`);
+                        alert(translations[currentLanguage].unavailableAlert(date.toLocaleDateString(currentLanguage === 'fr' ? 'fr-FR' : 'en-GB')));
                     } else if (dayEvents.length > 0) {
-                        alert(`Events on ${date.toDateString()}:\n\n${dayEvents.map(e => `- ${e.title}: ${e.description}`).join('\n')}`);
+                        const eventDetails = dayEvents.map(e => {
+                            const title = e.titleKey ? translations[currentLanguage][e.titleKey] : e.title;
+                            const description = e.descriptionKey ? translations[currentLanguage][e.descriptionKey] : e.description;
+                            return `- ${title}: ${description}`;
+                        }).join('\n');
+                        alert(translations[currentLanguage].eventsAlert(date.toLocaleDateString(currentLanguage === 'fr' ? 'fr-FR' : 'en-GB'), eventDetails));
                     }
                 });
             });
@@ -581,7 +847,7 @@
             const arrival = parseLocalDate(bookingArrivalInput.value);
             const departure = parseLocalDate(bookingDepartureInput.value);
             if (departure <= arrival) {
-                alert('Please choose a departure date after your arrival date.');
+                alert(translations[currentLanguage].departureError);
                 bookingDepartureInput.focus();
                 return;
             }
@@ -591,23 +857,16 @@
                 if (isUnavailable(date)) unavailableDate.push(new Date(date));
             }
             if (unavailableDate.length > 0) {
-                alert(`Your stay includes unavailable dates:\n\n${unavailableDate.map(date => date.toLocaleDateString()).join('\n')}`);
+                alert(translations[currentLanguage].unavailableStayAlert(unavailableDate.map(date => date.toLocaleDateString(currentLanguage === 'fr' ? 'fr-FR' : 'en-GB')).join('\n')));
                 bookingArrivalInput.focus();
                 return;
             }
 
-            const subject = `Booking request: ${bookingForm.elements['booking-name'].value.trim()}`;
-            const message = [
-                'Booking request for Etchevertzia',
-                '',
-                `Name: ${bookingForm.elements['booking-name'].value.trim()}`,
-                `Email: ${bookingForm.elements['booking-email'].value.trim()}`,
-                `Arrival: ${bookingArrivalInput.value}`,
-                `Departure: ${bookingDepartureInput.value}`,
-                '',
-                'Message:',
-                bookingForm.elements['booking-message'].value.trim() || '(No additional message)'
-            ].join('\n');
+            const name = bookingForm.elements['booking-name'].value.trim();
+            const email = bookingForm.elements['booking-email'].value.trim();
+            const messageText = bookingForm.elements['booking-message'].value.trim() || translations[currentLanguage].noAdditionalMessage;
+            const subject = translations[currentLanguage].bookingSubject(name);
+            const message = translations[currentLanguage].bookingMessage(name, email, bookingArrivalInput.value, bookingDepartureInput.value, messageText);
 
             window.location.href = `mailto:mdecarbo@pm.me?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
         });
@@ -643,6 +902,9 @@
         }
         document.getElementById('gallery-prev').addEventListener('click', function() { scrollGallery(-1); });
         document.getElementById('gallery-next').addEventListener('click', function() { scrollGallery(1); });
+        document.querySelectorAll('[data-language]').forEach(button => {
+            button.addEventListener('click', function() { applyLanguage(this.dataset.language); });
+        });
         document.querySelectorAll('nav a').forEach(anchor => {
             anchor.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -652,6 +914,7 @@
             });
         });
 
+        applyLanguage(currentLanguage);
         loadEventsFromStorage();
         loadBlockedDates().finally(renderCalendar);
     </script>
