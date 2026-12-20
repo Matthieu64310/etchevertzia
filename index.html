@@ -298,7 +298,7 @@
             <a href="#history" data-i18n="storyTab">Story</a>
             <a href="#gallery" data-i18n="galleryTab">Gallery</a>
             <a href="#practical" data-i18n="practicalTab">Practical Info</a>
-            <a href="#calendar" data-i18n="calendarTab">Calendar</a>
+            <a href="#calendar" data-i18n="calendarTab">Book your stay with us</a>
             <div class="language-switch" aria-label="Language selection" data-i18n-aria-label="languageSelection">
                 <button type="button" data-language="en" aria-pressed="true">EN</button>
                 <button type="button" data-language="fr" aria-pressed="false">FR</button>
@@ -438,26 +438,33 @@
                 </div>
 
                 <div class="text-center mt-40">
+                    <button class="btn" id="show-booking-form" type="button" aria-controls="event-form" data-i18n="requestBooking">Request Booking</button>
                     <button class="btn btn-secondary" id="block-dates-btn" data-i18n="blockDates">Block Dates</button>
                 </div>
 
                         <div class="event-form" id="event-form" style="display: none;">
                             <h3 data-i18n="bookingTitle">Request a booking</h3>
-                            <form id="booking-request-form">
+                            <form id="booking-request-form" action="https://formsubmit.co/mdecarbo@pm.me" method="POST">
+                                <input type="hidden" name="_subject" id="booking-subject" value="Etchevertzia booking request">
+                                <input type="hidden" name="_template" value="table">
+                                <input type="hidden" name="_captcha" value="false">
+                                <input type="hidden" name="_replyto" id="booking-reply-to">
+                                <input type="hidden" name="_next" id="booking-next">
+
                                 <label for="booking-name" data-i18n="bookingName">Your name:</label>
-                                <input type="text" id="booking-name" autocomplete="name" required>
+                                <input type="text" id="booking-name" name="name" autocomplete="name" required>
 
                                 <label for="booking-email" data-i18n="bookingEmail">Your email:</label>
-                                <input type="email" id="booking-email" autocomplete="email" required>
+                                <input type="email" id="booking-email" name="email" autocomplete="email" required>
 
                                 <label for="booking-arrival" data-i18n="bookingArrival">Arrival date:</label>
-                                <input type="date" id="booking-arrival" required>
+                                <input type="date" id="booking-arrival" name="arrival" required>
 
                                 <label for="booking-departure" data-i18n="bookingDeparture">Departure date:</label>
-                                <input type="date" id="booking-departure" required>
+                                <input type="date" id="booking-departure" name="departure" required>
 
                                 <label for="booking-message" data-i18n="bookingMessage">Message (optional):</label>
-                                <textarea id="booking-message" rows="3" placeholder="Tell us about your stay" data-i18n-placeholder="bookingPlaceholder"></textarea>
+                                <textarea id="booking-message" name="message" rows="3" placeholder="Tell us about your stay" data-i18n-placeholder="bookingPlaceholder"></textarea>
 
                                 <div style="display: flex; gap: 10px;">
                                     <button type="submit" id="request-booking-btn" data-i18n="requestBooking">Request Booking</button>
@@ -497,7 +504,7 @@
                 storyTab: 'Story',
                 galleryTab: 'Gallery',
                 practicalTab: 'Practical Info',
-                calendarTab: 'Calendar',
+                calendarTab: 'Book your stay with us',
                 languageSelection: 'Language selection',
                 welcomeTitle: 'Welcome',
                 welcomeText: 'We welcome you warmly to our family home in the Basque Country. Our wish is to share with family and friends our love and vision for this special place.',
@@ -574,19 +581,7 @@
                 eventsAlert: (date, events) => `Events on ${date}:\n\n${events}`,
                 departureError: 'Please choose a departure date after your arrival date.',
                 unavailableStayAlert: dates => `Your stay includes unavailable dates:\n\n${dates}`,
-                noAdditionalMessage: '(No additional message)',
                 bookingSubject: name => `Booking request: ${name}`,
-                bookingMessage: (name, email, arrival, departure, message) => [
-                    'Booking request for Etchevertzia',
-                    '',
-                    `Name: ${name}`,
-                    `Email: ${email}`,
-                    `Arrival: ${arrival}`,
-                    `Departure: ${departure}`,
-                    '',
-                    'Message:',
-                    message
-                ].join('\n')
             },
             fr: {
                 title: 'Etchevertzia - Maison familiale au Pays basque',
@@ -595,7 +590,7 @@
                 storyTab: 'Histoire',
                 galleryTab: 'Galerie',
                 practicalTab: 'Infos pratiques',
-                calendarTab: 'Calendrier',
+                calendarTab: 'Réservez votre séjour avec nous',
                 languageSelection: 'Choix de la langue',
                 welcomeTitle: 'Bienvenue',
                 welcomeText: 'Nous vous accueillons chaleureusement dans notre maison familiale au Pays basque. Notre souhait est de partager avec la famille et les amis notre amour et notre vision de ce lieu spécial.',
@@ -672,19 +667,7 @@
                 eventsAlert: (date, events) => `Événements du ${date} :\n\n${events}`,
                 departureError: 'Veuillez choisir une date de départ après votre date d’arrivée.',
                 unavailableStayAlert: dates => `Votre séjour comprend des dates non disponibles :\n\n${dates}`,
-                noAdditionalMessage: '(Aucun message supplémentaire)',
                 bookingSubject: name => `Demande de réservation : ${name}`,
-                bookingMessage: (name, email, arrival, departure, message) => [
-                    'Demande de réservation pour Etchevertzia',
-                    '',
-                    `Nom : ${name}`,
-                    `E-mail : ${email}`,
-                    `Arrivée : ${arrival}`,
-                    `Départ : ${departure}`,
-                    '',
-                    'Message :',
-                    message
-                ].join('\n')
             }
         };
 
@@ -808,6 +791,10 @@
         const bookingDepartureInput = document.getElementById('booking-departure');
         const bookingForm = document.getElementById('booking-request-form');
 
+        document.getElementById('show-booking-form').addEventListener('click', function() {
+            document.getElementById('event-form').style.display = 'block';
+            document.getElementById('event-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         document.getElementById('block-dates-btn').addEventListener('click', function() {
             window.location.href = 'block-dates.html';
         });
@@ -844,13 +831,12 @@
                 return;
             }
 
-            const name = bookingForm.elements['booking-name'].value.trim();
             const email = bookingForm.elements['booking-email'].value.trim();
-            const messageText = bookingForm.elements['booking-message'].value.trim() || translations[currentLanguage].noAdditionalMessage;
-            const subject = translations[currentLanguage].bookingSubject(name);
-            const message = translations[currentLanguage].bookingMessage(name, email, bookingArrivalInput.value, bookingDepartureInput.value, messageText);
-
-            window.location.href = `mailto:mdecarbo@pm.me?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+            const name = bookingForm.elements['booking-name'].value.trim();
+            document.getElementById('booking-subject').value = translations[currentLanguage].bookingSubject(name);
+            document.getElementById('booking-reply-to').value = email;
+            document.getElementById('booking-next').value = window.location.href;
+            bookingForm.submit();
         });
 
         function loadEventsFromStorage() {
