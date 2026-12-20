@@ -265,6 +265,11 @@
         .btn:hover { background: var(--primary-light); }
         .btn-secondary { background: var(--secondary); }
         .btn-secondary:hover { background: var(--accent); }
+        .admin-button {
+            background: #d9d9d9;
+            color: #666;
+        }
+        .admin-button:hover { background: #c9c9c9; }
         .text-center { text-align: center; }
         .mt-40 { margin-top: 40px; }
         @media (max-width: 768px) {
@@ -298,7 +303,7 @@
             <a href="#history" data-i18n="storyTab">Story</a>
             <a href="#gallery" data-i18n="galleryTab">Gallery</a>
             <a href="#practical" data-i18n="practicalTab">Practical Info</a>
-            <a href="#calendar" data-i18n="calendarTab">Book your stay with us</a>
+            <a href="#calendar" data-i18n="calendarTab">Book your stay</a>
             <div class="language-switch" aria-label="Language selection" data-i18n-aria-label="languageSelection">
                 <button type="button" data-language="en" aria-pressed="true">EN</button>
                 <button type="button" data-language="fr" aria-pressed="false">FR</button>
@@ -439,7 +444,7 @@
 
                 <div class="text-center mt-40">
                     <button class="btn" id="show-booking-form" type="button" aria-controls="event-form" data-i18n="requestBooking">Request Booking</button>
-                    <button class="btn btn-secondary" id="block-dates-btn" data-i18n="blockDates">Block Dates</button>
+                    <button class="btn admin-button" id="block-dates-btn" data-i18n="blockDates">Block Dates (admin)</button>
                 </div>
 
                         <div class="event-form" id="event-form" style="display: none;">
@@ -504,7 +509,7 @@
                 storyTab: 'Story',
                 galleryTab: 'Gallery',
                 practicalTab: 'Practical Info',
-                calendarTab: 'Book your stay with us',
+                calendarTab: 'Book your stay',
                 languageSelection: 'Language selection',
                 welcomeTitle: 'Welcome',
                 welcomeText: 'We welcome you warmly to our family home in the Basque Country. Our wish is to share with family and friends our love and vision for this special place.',
@@ -527,7 +532,7 @@
                 thu: 'Thu',
                 fri: 'Fri',
                 sat: 'Sat',
-                blockDates: 'Block Dates',
+                blockDates: 'Block Dates (admin)',
                 bookingTitle: 'Request a booking',
                 bookingName: 'Your name:',
                 bookingEmail: 'Your email:',
@@ -613,7 +618,7 @@
                 thu: 'Jeu',
                 fri: 'Ven',
                 sat: 'Sam',
-                blockDates: 'Bloquer des dates',
+                blockDates: 'Bloquer des dates (admin)',
                 bookingTitle: 'Demander une réservation',
                 bookingName: 'Votre nom :',
                 bookingEmail: 'Votre adresse e-mail :',
