@@ -435,10 +435,10 @@
                         <img src="cèpes_1.jpg" alt="Cèpes mushrooms" data-i18n-alt="cepesAlt">
                     </div>
                     <div class="gallery-item video-item" data-gallery-category="garden" hidden onclick="openVideoModal('video chevreuil_2.MP4')">
-                        <video src="video chevreuil_2.MP4" poster="garden_1.JPEG" muted preload="metadata" playsinline aria-label="Deer video" data-i18n-aria-label="deerVideoAlt"></video>
+                        <video src="video chevreuil_2.MP4" muted preload="metadata" playsinline aria-label="Deer video" data-i18n-aria-label="deerVideoAlt"></video>
                     </div>
                     <div class="gallery-item video-item" data-gallery-category="garden" hidden onclick="openVideoModal('video sanglier_1.MP4')">
-                        <video src="video sanglier_1.MP4" poster="garden_1.JPEG" muted preload="metadata" playsinline aria-label="Wild boar video" data-i18n-aria-label="wildBoarVideoAlt"></video>
+                        <video src="video sanglier_1.MP4" muted preload="metadata" playsinline aria-label="Wild boar video" data-i18n-aria-label="wildBoarVideoAlt"></video>
                     </div>
                 </div>
 
@@ -970,6 +970,15 @@
                     e.preventDefault();
                     item.click();
                 }
+            });
+        });
+
+        document.querySelectorAll('.video-item video').forEach(video => {
+            video.addEventListener('loadeddata', function() {
+                video.currentTime = 0.001;
+            });
+            video.addEventListener('seeked', function() {
+                video.pause();
             });
         });
 
