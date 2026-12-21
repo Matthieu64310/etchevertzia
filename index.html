@@ -174,6 +174,29 @@
             outline: 3px solid var(--accent);
             outline-offset: 3px;
         }
+        .gallery-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        .gallery-tabs button {
+            padding: 10px 24px;
+            border: 2px solid var(--primary);
+            border-radius: 999px;
+            background: white;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .gallery-tabs button.active {
+            background: var(--primary);
+            color: white;
+        }
+        .gallery-tabs button:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
         .gallery-item {
             position: relative;
             flex: 0 0 calc((100% - 40px) / 3);
@@ -184,8 +207,10 @@
             cursor: pointer;
             aspect-ratio: 4/3;
         }
-        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
-        .gallery-item:hover img { transform: scale(1.05); }
+        .gallery-item img,
+        .gallery-item video { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .gallery-item:hover img,
+        .gallery-item:hover video { transform: scale(1.05); }
         .gallery-item::after {
             content: '🔍';
             position: absolute;
@@ -203,6 +228,7 @@
             transition: opacity 0.3s;
         }
         .gallery-item:hover::after { opacity: 1; }
+        .gallery-item.video-item::after { content: '▶'; }
         .modal {
             display: none;
             position: fixed;
@@ -215,7 +241,9 @@
         }
         .modal.active { display: flex; }
         .modal-content { position: relative; max-width: 90%; max-height: 90%; }
-        .modal-content img { max-width: 100%; max-height: 80vh; display: block; border-radius: 10px; }
+        .modal-content img,
+        .modal-content video { max-width: 100%; max-height: 80vh; display: block; border-radius: 10px; }
+        .modal-content video { width: min(90vw, 1200px); background: black; }
         .modal-close {
             position: absolute;
             top: -50px; right: 0;
@@ -335,69 +363,82 @@
                     <button type="button" id="gallery-prev" aria-label="Scroll to previous pictures" aria-controls="gallery-grid" data-i18n-aria-label="galleryPrevious">&larr;</button>
                     <button type="button" id="gallery-next" aria-label="Scroll to next pictures" aria-controls="gallery-grid" data-i18n-aria-label="galleryNext">&rarr;</button>
                 </div>
-                <div class="gallery-grid" id="gallery-grid" aria-label="House and garden photos" data-i18n-aria-label="galleryPhotos">
-                    <div class="gallery-item" onclick="openModal('aerialview_1.jpg')">
+                <div class="gallery-tabs" role="tablist" aria-label="Gallery categories" data-i18n-aria-label="galleryCategories">
+                    <button type="button" class="active" role="tab" aria-selected="true" aria-controls="gallery-grid" data-gallery-category="house" data-i18n="galleryHouse">House</button>
+                    <button type="button" role="tab" aria-selected="false" aria-controls="gallery-grid" data-gallery-category="garden" data-i18n="galleryGarden">Garden</button>
+                </div>
+                <div class="gallery-grid" id="gallery-grid" role="tabpanel" aria-label="House and garden photos" data-i18n-aria-label="galleryPhotos" aria-live="polite">
+                    <div class="gallery-item" data-gallery-category="garden" onclick="openModal('aerialview_1.jpg')">
                         <img src="aerialview_1.jpg" alt="Aerial view of Etchevertzia" data-i18n-alt="aerial1Alt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('aerialview_2.jpg')">
+                    <div class="gallery-item" data-gallery-category="garden" onclick="openModal('aerialview_2.jpg')">
                         <img src="aerialview_2.jpg" alt="Aerial view of the property and surroundings" data-i18n-alt="aerial2Alt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('house history_1.jpg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('house history_1.jpg')">
                         <img src="house history_1.jpg" alt="House history" data-i18n-alt="historyAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('driveway_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="garden" onclick="openModal('driveway_1.JPEG')">
                         <img src="driveway_1.JPEG" alt="Driveway" data-i18n-alt="drivewayAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('front entrance_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('front entrance_1.JPEG')">
                         <img src="front entrance_1.JPEG" alt="Etchevertzia Front Entrance" data-i18n-alt="frontEntranceAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('garden_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="garden" onclick="openModal('garden_1.JPEG')">
                         <img src="garden_1.JPEG" alt="Garden and Surroundings" data-i18n-alt="gardenSurroundingsAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('garden_3.JPEG')">
+                    <div class="gallery-item" data-gallery-category="garden" onclick="openModal('garden_3.JPEG')">
                         <img src="garden_3.JPEG" alt="Garden" data-i18n-alt="gardenAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('patio_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="garden" onclick="openModal('patio_1.JPEG')">
                         <img src="patio_1.JPEG" alt="Patio" data-i18n-alt="patioAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('living room_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('living room_1.jpeg')">
                         <img src="living room_1.jpeg" alt="Living Room" data-i18n-alt="livingRoomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('dining room_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('dining room_1.JPEG')">
                         <img src="dining room_1.JPEG" alt="Dining Room" data-i18n-alt="diningRoomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('master bedroom_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('master bedroom_1.jpeg')">
                         <img src="master bedroom_1.jpeg" alt="Master Bedroom" data-i18n-alt="masterBedroomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('bathroom_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('bathroom_1.JPEG')">
                         <img src="bathroom_1.JPEG" alt="Bathroom" data-i18n-alt="bathroomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('lolo room_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('lolo room_1.jpeg')">
                         <img src="lolo room_1.jpeg" alt="Lolo Room" data-i18n-alt="loloRoomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('lobby_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('lobby_1.jpeg')">
                         <img src="lobby_1.jpeg" alt="Lobby" data-i18n-alt="lobbyAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('living room_3.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('living room_3.jpeg')">
                         <img src="living room_3.jpeg" alt="Living Room" data-i18n-alt="livingRoomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('kitchen_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('kitchen_1.jpeg')">
                         <img src="kitchen_1.jpeg" alt="Kitchen" data-i18n-alt="kitchenAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('ground floor room_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('ground floor room_1.jpeg')">
                         <img src="ground floor room_1.jpeg" alt="Ground Floor Room" data-i18n-alt="groundFloorRoomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('chimney_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('chimney_1.JPEG')">
                         <img src="chimney_1.JPEG" alt="Chimney" data-i18n-alt="chimneyAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('bathroom_3.JPEG')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('bathroom_3.JPEG')">
                         <img src="bathroom_3.JPEG" alt="Bathroom" data-i18n-alt="bathroomAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('staircase_1.jpeg')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('staircase_1.jpeg')">
                         <img src="staircase_1.jpeg" alt="Staircase" data-i18n-alt="staircaseAlt">
                     </div>
-                    <div class="gallery-item" onclick="openModal('upper floor room_1.JPEG')">
+                    <div class="gallery-item" data-gallery-category="house" onclick="openModal('upper floor room_1.JPEG')">
                         <img src="upper floor room_1.JPEG" alt="Upper Floor Room" data-i18n-alt="upperFloorRoomAlt">
+                    </div>
+                    <div class="gallery-item" data-gallery-category="garden" hidden onclick="openModal('cèpes_1.jpg')">
+                        <img src="cèpes_1.jpg" alt="Cèpes mushrooms" data-i18n-alt="cepesAlt">
+                    </div>
+                    <div class="gallery-item video-item" data-gallery-category="garden" hidden onclick="openVideoModal('video chevreuil_2.MP4')">
+                        <video src="video chevreuil_2.MP4" poster="garden_1.JPEG" muted preload="metadata" playsinline aria-label="Deer video" data-i18n-aria-label="deerVideoAlt"></video>
+                    </div>
+                    <div class="gallery-item video-item" data-gallery-category="garden" hidden onclick="openVideoModal('video sanglier_1.MP4')">
+                        <video src="video sanglier_1.MP4" poster="garden_1.JPEG" muted preload="metadata" playsinline aria-label="Wild boar video" data-i18n-aria-label="wildBoarVideoAlt"></video>
                     </div>
                 </div>
 
@@ -484,8 +525,9 @@
 
     <div class="modal" id="image-modal">
         <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()" aria-label="Close image" data-i18n-aria-label="closeImage">&times;</button>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close media" data-i18n-aria-label="closeMedia">&times;</button>
             <img id="modal-image" src="" alt="Gallery Image" data-i18n-alt="galleryImageAlt">
+            <video id="modal-video" controls playsinline preload="metadata" hidden></video>
         </div>
     </div>
 
@@ -542,9 +584,12 @@
                 cancel: 'Cancel',
                 bookingNote: 'Your email app will open with the request. The booking is not confirmed until we reply.',
                 galleryNavigation: 'Gallery navigation',
-                galleryPrevious: 'Scroll to previous pictures',
-                galleryNext: 'Scroll to next pictures',
-                galleryPhotos: 'House and garden photos',
+                galleryPrevious: 'Scroll to previous media',
+                galleryNext: 'Scroll to next media',
+                galleryPhotos: 'House and garden media',
+                galleryCategories: 'Gallery categories',
+                galleryHouse: 'House',
+                galleryGarden: 'Garden',
                 aerial1Alt: 'Aerial view of Etchevertzia',
                 aerial2Alt: 'Aerial view of the property and surroundings',
                 historyAlt: 'House history',
@@ -564,10 +609,13 @@
                 chimneyAlt: 'Chimney',
                 staircaseAlt: 'Staircase',
                 upperFloorRoomAlt: 'Upper Floor Room',
+                cepesAlt: 'Cèpes mushrooms',
+                deerVideoAlt: 'Deer video',
+                wildBoarVideoAlt: 'Wild boar video',
                 practicalTitle: 'Practical information for your stay',
                 practicalText: 'Chantal and Robert will be your concierge for your stay. They will welcome you on the day of your arrival and stand at your disposal for any needs you may have.',
                 address: '📍 Address: 794 Route de Serres, 64310 Ascain',
-                closeImage: 'Close image',
+                closeMedia: 'Close media',
                 galleryImageAlt: 'Gallery Image',
                 footerText: '© 2027 Etchevertzia | Family Home in the Basque Country',
                 inquiries: 'For inquiries: <a href="mailto:mdecarbo@pm.me" style="color: var(--accent);">mdecarbo@pm.me</a>',
@@ -626,9 +674,12 @@
                 cancel: 'Annuler',
                 bookingNote: 'Votre application e-mail s’ouvrira avec la demande. La réservation n’est pas confirmée avant notre réponse.',
                 galleryNavigation: 'Navigation dans la galerie',
-                galleryPrevious: 'Voir les photos précédentes',
-                galleryNext: 'Voir les photos suivantes',
-                galleryPhotos: 'Photos de la maison et du jardin',
+                galleryPrevious: 'Voir les médias précédents',
+                galleryNext: 'Voir les médias suivants',
+                galleryPhotos: 'Médias de la maison et du jardin',
+                galleryCategories: 'Catégories de la galerie',
+                galleryHouse: 'Maison',
+                galleryGarden: 'Jardin',
                 aerial1Alt: 'Vue aérienne d’Etchevertzia',
                 aerial2Alt: 'Vue aérienne de la propriété et des environs',
                 historyAlt: 'Histoire de la maison',
@@ -648,10 +699,13 @@
                 chimneyAlt: 'Cheminée',
                 staircaseAlt: 'Escalier',
                 upperFloorRoomAlt: 'Chambre de l’étage',
+                cepesAlt: 'Cèpes',
+                deerVideoAlt: 'Vidéo de chevreuil',
+                wildBoarVideoAlt: 'Vidéo de sanglier',
                 practicalTitle: 'Informations pratiques pour votre séjour',
                 practicalText: 'Chantal et Robert seront vos concierges pendant votre séjour. Ils vous accueilleront le jour de votre arrivée et resteront à votre disposition pour toute demande.',
                 address: '📍 Adresse : 794 Route de Serres, 64310 Ascain',
-                closeImage: 'Fermer l’image',
+                closeMedia: 'Fermer le média',
                 galleryImageAlt: 'Image de la galerie',
                 footerText: '© 2027 Etchevertzia | Maison familiale au Pays basque',
                 inquiries: 'Pour toute demande : <a href="mailto:mdecarbo@pm.me" style="color: var(--accent);">mdecarbo@pm.me</a>',
@@ -857,18 +911,80 @@
             }
         }
 
-        function openModal(imageSrc) { document.getElementById('modal-image').src = imageSrc; document.getElementById('image-modal').classList.add('active'); document.body.style.overflow = 'hidden'; }
-        function closeModal() { document.getElementById('image-modal').classList.remove('active'); document.body.style.overflow = ''; }
+        const modalImage = document.getElementById('modal-image');
+        const modalVideo = document.getElementById('modal-video');
+
+        function openModal(imageSrc) {
+            modalVideo.pause();
+            modalVideo.hidden = true;
+            modalImage.hidden = false;
+            modalImage.src = imageSrc;
+            document.getElementById('image-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openVideoModal(videoSrc) {
+            modalImage.hidden = true;
+            modalVideo.hidden = false;
+            modalVideo.src = videoSrc;
+            modalVideo.load();
+            document.getElementById('image-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalVideo.pause();
+            modalVideo.removeAttribute('src');
+            modalVideo.load();
+            document.getElementById('image-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
         document.getElementById('image-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
         const gallery = document.getElementById('gallery-grid');
+        const galleryItems = gallery.querySelectorAll('.gallery-item');
+
+        function filterGallery(category) {
+            galleryItems.forEach(item => {
+                item.hidden = item.dataset.galleryCategory !== category;
+            });
+            gallery.scrollTo({ left: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('[data-gallery-category]').forEach(button => {
+            if (button.tagName !== 'BUTTON') return;
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.gallery-tabs button').forEach(tab => {
+                    const active = tab === button;
+                    tab.classList.toggle('active', active);
+                    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                filterGallery(button.dataset.galleryCategory);
+            });
+        });
+
+        galleryItems.forEach(item => {
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
+            item.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    item.click();
+                }
+            });
+        });
+
         function scrollGallery(direction) {
-            const firstItem = gallery.querySelector('.gallery-item');
+            const firstItem = gallery.querySelector('.gallery-item:not([hidden])');
             if (!firstItem) return;
             const gap = parseFloat(getComputedStyle(gallery).columnGap) || 0;
             gallery.scrollBy({ left: direction * (firstItem.getBoundingClientRect().width + gap), behavior: 'smooth' });
         }
         document.getElementById('gallery-prev').addEventListener('click', function() { scrollGallery(-1); });
         document.getElementById('gallery-next').addEventListener('click', function() { scrollGallery(1); });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('image-modal').classList.contains('active')) closeModal();
+        });
+        filterGallery('house');
         document.querySelectorAll('[data-language]').forEach(button => {
             button.addEventListener('click', function() { applyLanguage(this.dataset.language); });
         });
